@@ -51,7 +51,7 @@ object UsagePing {
 
     fun send(c: Context) {
         val prefs = c.getSharedPreferences(ThemeRes.PREFS_NAME, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(KEY_ENABLED, true)) return
+        if (!prefs.getBoolean(KEY_ENABLED, false)) return
         val today = System.currentTimeMillis() / 86_400_000L
         if (prefs.getLong(KEY_DAY, -1L) == today) return
         val body = pingBody(UpdateChecker.installed(c), appId(c), prefs.getLong(KEY_REPLY_ID, 0L))

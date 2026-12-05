@@ -7,9 +7,8 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const WORKER: &str = "https://quickbuds-report.spizganed.workers.dev/latest";
-const API: &str = "https://api.github.com/repos/spizganed/QuickBuds/releases?per_page=30";
-pub const PAGE: &str = "https://github.com/spizganed/QuickBuds/releases/latest";
+const API: &str = "https://api.github.com/repos/aaryant22/QuickBuds-t310/releases?per_page=30";
+pub const PAGE: &str = "https://github.com/aaryant22/QuickBuds-t310/releases/latest";
 
 /// The AppImage this process runs from: its runtime sets `APPIMAGE` to the file's path.
 fn appimage() -> Option<PathBuf> { if cfg!(windows) { None } else { std::env::var_os("APPIMAGE").map(PathBuf::from) } }
@@ -74,10 +73,6 @@ pub fn latest(beta: bool) -> Result<Release, String> {
             Ok(l) => if let Some(r) = pick(&l, asset(), true) { return Ok(r); },
             Err(e) => eprintln!("update: beta list failed: {e}"),
         }
-    }
-    let one = curl(&[WORKER]).and_then(|b| serde_json::from_slice::<Value>(&b).map_err(|e| e.to_string()));
-    if let Ok(r) = one {
-        if let Some(r) = pick_one(&r, asset(), false) { return Ok(r); }
     }
     pick(&list()?, asset(), false).ok_or_else(|| "no release found".into())
 }

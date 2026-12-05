@@ -52,6 +52,8 @@ class GestureActivity : Activity() {
     private val glass get() = ThemeRes.glass(this) && !ThemeRes.nothing(this)
     private lateinit var sideRow: View
     private lateinit var gestureList: LinearLayout
+    private lateinit var presetLabel: View
+    private lateinit var presetList: LinearLayout
     private lateinit var onCallList: LinearLayout
     private lateinit var onCallLabel: View
 
@@ -112,6 +114,11 @@ class GestureActivity : Activity() {
         gestureList = SettingRowFactory.card(this)
         column.addView(gestureList)
 
+        presetLabel = SettingRowFactory.sectionLabel(this, R.string.gesture_presets_section)
+        column.addView(presetLabel)
+        presetList = SettingRowFactory.card(this)
+        column.addView(presetList)
+
         // --- On-call gestures, BELOW the normal list ---
         //
         // No Left/Right selector reads into this card:
@@ -153,6 +160,33 @@ class GestureActivity : Activity() {
      */
     override fun onResume() {
         super.onResume()
+        render()
+    }
+
+    private fun applyPreset(
+        leftDouble: GestureAction,
+        leftTriple: GestureAction,
+        leftHold: List<GestureAction>,
+        rightDouble: GestureAction,
+        rightTriple: GestureAction,
+        rightHold: List<GestureAction>,
+    ) {
+        val prevSide = side
+        val entries = listOf(
+            Triple(GestureSide.LEFT, Gesture.DOUBLE_TAP, listOf(leftDouble)),
+            Triple(GestureSide.LEFT, Gesture.TRIPLE_TAP, listOf(leftTriple)),
+            Triple(GestureSide.LEFT, Gesture.TAP_HOLD, leftHold),
+            Triple(GestureSide.RIGHT, Gesture.DOUBLE_TAP, listOf(rightDouble)),
+            Triple(GestureSide.RIGHT, Gesture.TRIPLE_TAP, listOf(rightTriple)),
+            Triple(GestureSide.RIGHT, Gesture.TAP_HOLD, rightHold),
+        )
+        for ((s, g, actions) in entries) {
+            AssistantGesture.setApp(this, s, g, null)
+            GestureConfigStore.save(this, s, g, actions)
+            side = s
+            writeToBuds(g, actions)
+        }
+        side = prevSide
         render()
     }
 
@@ -279,6 +313,63 @@ class GestureActivity : Activity() {
         if (model.bothHold) {
             gestureList.addView(SettingRowFactory.buildDivider(this))
             gestureList.addView(buildOnCallRow(OnCallGesture.BOTH_HOLD))
+        }
+
+        val showPresets = model.perBudHold && !model.oneButton &&
+            model.rows.containsKey(Gesture.DOUBLE_TAP) &&
+            model.rows.containsKey(Gesture.TRIPLE_TAP) &&
+            model.rows.containsKey(Gesture.TAP_HOLD)
+        presetLabel.visibility = if (showPresets) View.VISIBLE else View.GONE
+        presetList.visibility = presetLabel.visibility
+        presetList.removeAllViews()
+        if (showPresets) {
+            val defaultAnc = model.rows[Gesture.TAP_HOLD].orEmpty()
+                .takeIf { it.size >= model.holdMin }
+                ?: listOf(GestureAction.ANC_OFF, GestureAction.ANC_ON)
+            val presets = listOf(
+                Triple(R.string.gesture_preset_oneplus, R.string.gesture_preset_oneplus_sub) {
+                    applyPreset(
+                        leftDouble = GestureAction.NEXT_TRACK,
+                        leftTriple = GestureAction.PREV_TRACK,
+                        leftHold = listOf(GestureAction.PLAY_PAUSE),
+                        rightDouble = GestureAction.NEXT_TRACK,
+                        rightTriple = GestureAction.PREV_TRACK,
+                        rightHold = listOf(GestureAction.PLAY_PAUSE),
+                    )
+                },
+                Triple(R.string.gesture_preset_split, R.string.gesture_preset_split_sub) {
+                    applyPreset(
+                        leftDouble = GestureAction.PLAY_PAUSE,
+                        leftTriple = GestureAction.PREV_TRACK,
+                        leftHold = defaultAnc,
+                        rightDouble = GestureAction.PLAY_PAUSE,
+                        rightTriple = GestureAction.NEXT_TRACK,
+                        rightHold = defaultAnc,
+                    )
+                },
+                Triple(R.string.gesture_preset_default, R.string.gesture_preset_default_sub) {
+                    applyPreset(
+                        leftDouble = GestureAction.PLAY_PAUSE,
+                        leftTriple = GestureAction.NEXT_TRACK,
+                        leftHold = defaultAnc,
+                        rightDouble = GestureAction.PLAY_PAUSE,
+                        rightTriple = GestureAction.NEXT_TRACK,
+                        rightHold = defaultAnc,
+                    )
+                },
+            )
+            presets.forEachIndexed { idx, (titleRes, subRes, action) ->
+                if (idx > 0) presetList.addView(SettingRowFactory.buildDivider(this))
+                presetList.addView(
+                    SettingRowFactory.build(
+                        this,
+                        R.drawable.ic_gesture,
+                        titleRes,
+                        subRes,
+                        SettingRowFactory.buildChevron(this),
+                    ) { action() }
+                )
+            }
         }
 
         // Rebuilt on every render() too, same as gestureList above, even though it does

@@ -391,7 +391,7 @@ class GestureModel private constructor(
             val onCall = OnCallGesture.values().filter { hasCall(it.callAction) }
             // `[VENDOR]` order, without spy tap (8388608), which needs a phone-side feature.
             val holdChoices = if (longPressType == 0) emptyList()
-                else intArrayOf(512, HOLD_NOISE, 1, 8192).filter { longPressType and it != 0 }
+                else intArrayOf(512, HOLD_NOISE, 4, 32, 64, 1, 8, 16, 8192).filter { longPressType and it != 0 }
             return GestureModel(rows, holdBits, onCall, p.oldTrackBytes,
                 longPressType != 0, holdChoices, holdMin, levelBits, p.sharedHold, p.oneButton, p.bothHold)
         }

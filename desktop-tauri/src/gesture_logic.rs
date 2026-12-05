@@ -115,7 +115,14 @@ impl Model {
         m.shared_mask = p.shared_hold();
         m.one_button = p.one_button();
         m.both_hold = p.both_hold();
-        m.hold_choices = if long_press == 0 { vec![] } else { [512, HOLD_NOISE, 1, 8192].into_iter().filter(|b| long_press & b != 0).collect() };
+        m.hold_choices = if long_press == 0 {
+            vec![]
+        } else {
+            [512, HOLD_NOISE, 4, 32, 64, 1, 8, 16, 8192]
+                .into_iter()
+                .filter(|b| long_press & b != 0)
+                .collect()
+        };
         m
     }
 
@@ -268,5 +275,21 @@ mod tests {
         let s = Snapshot { keyfn: Some(vec![[1, 1, 4, 0x01], [4, 1, 4, 0x11]]), ..Default::default() };
         assert_eq!(both_hold_on(&s), Some(true));
         assert_eq!(current(&s, &m, 1, 4).map(|v| v.len()), Some(1));
+    }
+
+    #[test]
+    fn t310_unlocked_gestures() {
+        let m = Model::parse(find_model(Some("063C12"), None).unwrap());
+        assert!(m.per_bud);
+        // Double-tap accepts previous/next/play-pause; hold accepts play-pause/previous/next/noise.
+        assert!(m.hold_choice_for(0x01).is_some());
+        assert!(m.hold_choice_for(0x05).is_some());
+        let s = Snapshot {
+            keyfn: Some(vec![[1, 1, 2, 0x06], [1, 1, 3, 0x05], [1, 1, 4, 0x01]]),
+            ..Default::default()
+        };
+        assert_eq!(current(&s, &m, 1, 1).map(|v| m.fn_byte(v[0])), Some(0x06));
+        assert_eq!(current(&s, &m, 1, 2).map(|v| m.fn_byte(v[0])), Some(0x05));
+        assert_eq!(current(&s, &m, 1, TAP_HOLD).map(|v| m.fn_byte(v[0])), Some(0x01));
     }
 }

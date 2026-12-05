@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">QuickBuds</string>
+    <string name="app_name" translatable="false">QuickBuds T310</string>
 
     <!-- Device title shown before the buds report their name. -->
     <string name="default_device_name" translatable="false">OnePlus Buds 4</string>
 
     <!-- Widget picker label. Without a label on the provider receiver some launchers
          show a blank or unnamed entry, or fail the entry outright. -->
-    <string name="widget_name" translatable="false">QuickBuds</string>
+    <string name="widget_name" translatable="false">QuickBuds T310</string>
 
     <!-- Main screen header actions (icon buttons) -->
     <string name="action_dev_tools">Dev tools</string>
@@ -341,6 +341,14 @@
     -->
     <string name="gesture_write_note">Changes are sent to the earbuds, then read back to confirm.</string>
 
+    <string name="gesture_presets_section" translatable="false">Quick presets</string>
+    <string name="gesture_preset_oneplus" translatable="false">OnePlus style</string>
+    <string name="gesture_preset_oneplus_sub" translatable="false">2× Next · 3× Previous · Hold Play/Pause</string>
+    <string name="gesture_preset_split" translatable="false">Split L/R</string>
+    <string name="gesture_preset_split_sub" translatable="false">2× Prev/Next · 3× Vol −/+ · Hold Play/Pause</string>
+    <string name="gesture_preset_default" translatable="false">Stock defaults</string>
+    <string name="gesture_preset_default_sub" translatable="false">2× Play/Pause · 3× Next · Hold ANC</string>
+
     <!-- Misc -->
     <string name="dialog_close">Close</string>
     <string name="dialog_cancel">Cancel</string>
@@ -495,7 +503,7 @@
     <string name="widget_tap_opens_title">Tap opens QuickBuds</string>
     <string name="widget_tap_opens_sub">A tap on the widget opens the app</string>
     <string name="widget_style_classic" translatable="false">QuickBuds</string>
-    <string name="widget_style_nothing" translatable="false">Pixel art</string>
+    <string name="widget_style_nothing" translatable="false">Nothing</string>
     <string name="widget_style_material" translatable="false">Material</string>
     <string name="widget_style_glass" translatable="false">Glass</string>
     <string name="widget_mode_anc_low">ANC Low</string>

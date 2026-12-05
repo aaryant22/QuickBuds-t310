@@ -27,8 +27,7 @@ import java.io.File
  */
 object UpdateChecker {
 
-    private const val API = "https://quickbuds-report.spizganed.workers.dev/latest"
-    private const val GITHUB = "https://api.github.com/repos/spizganed/QuickBuds/releases?per_page=30"
+    private const val GITHUB = "https://api.github.com/repos/aaryant22/QuickBuds-t310/releases?per_page=30"
 
     /** Settings › App › Check for updates (default on). */
     const val KEY_AUTO = "updateAutoCheck"
@@ -108,7 +107,6 @@ object UpdateChecker {
                 .onFailure { PacketLogger.error("update beta fetch", it) }
                 .getOrNull()?.let { return it }
         }
-        runCatching { release(JSONObject(get(API, "application/json")), false) }.getOrNull()?.let { return it }
         return pick(JSONArray(get(GITHUB, "application/vnd.github+json")), false)
             ?: throw IllegalStateException("No Android release")
     }

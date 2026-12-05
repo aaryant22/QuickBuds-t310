@@ -91,7 +91,7 @@ class SettingsActivity : Activity() {
             link(R.drawable.ic_info, R.string.settings_about_title, R.string.settings_about_sub) {
                 startActivity(Intent(this, AboutActivity::class.java))
             },
-            toggle(R.drawable.ic_eye, R.string.settings_ping_title, R.string.settings_ping_sub, UsagePing.KEY_ENABLED, true),
+            toggle(R.drawable.ic_eye, R.string.settings_ping_title, R.string.settings_ping_sub, UsagePing.KEY_ENABLED, false),
             toggle(R.drawable.ic_dev_tools, R.string.settings_devtools_title, R.string.settings_devtools_sub, KEY_DEV_TOOLS_BUTTON, false))
 
         setContentView(ScrollView(this).apply {

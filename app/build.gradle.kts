@@ -33,6 +33,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
+        applicationId = "com.spizganed.quickbuds.t310"
         minSdk = 26
         targetSdk = 37
 

@@ -19,7 +19,7 @@ impl Tray {
 
 impl ksni::Tray for Tray {
     fn id(&self) -> String { "quickbuds".into() }
-    fn title(&self) -> String { "QuickBuds".into() }
+    fn title(&self) -> String { "QuickBuds-t310".into() }
     fn icon_pixmap(&self) -> Vec<ksni::Icon> { vec![ksni::Icon { width: self.icon.width, height: self.icon.height, data: self.icon.data.clone() }] }
     fn activate(&mut self, x: i32, y: i32) { crate::tray_click(x as f64, y as f64); self.open_panel(); }
     // The host asks for the menu on a right click. The menu is empty, so the panel opens instead.

@@ -23,7 +23,7 @@ static FOUND: Mutex<Option<Release>> = Mutex::new(None);
 /// Counts this install once a day: platform, version and the install ID (docs/PRIVACY.md).
 pub fn ping() {
     let st = crate::load_settings();
-    if st["usage_ping"].as_bool() == Some(false) { return; }
+    if st["usage_ping"].as_bool() != Some(true) { return; }
     let today = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() / 86_400).unwrap_or(0);
     if st["usage_ping_day"].as_u64() == Some(today) { return; }
     let body = json!({
@@ -46,7 +46,7 @@ pub fn get_settings() -> Value {
     json!({
         "version": env!("CARGO_PKG_VERSION"),
         "language": LANGUAGES.iter().position(|l| *l == lang).unwrap_or(0),
-        "usage_ping": flag("usage_ping", true),
+        "usage_ping": flag("usage_ping", false),
         "clear_battery": flag("clear_battery", false),
         "anc_pick_first": flag("anc_pick_first", false),
         "dev_tools_button": flag("dev_tools_button", false),

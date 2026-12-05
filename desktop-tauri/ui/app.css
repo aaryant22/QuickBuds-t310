@@ -1,4 +1,8 @@
-@font-face{font-family:"Doto";src:url(fonts/doto.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Doto";src:url(fonts/DotoRounded-Black.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"SpaceGrotesk";src:url(fonts/SpaceGrotesk-Regular.otf) format("opentype");font-weight:400;font-display:block}
+@font-face{font-family:"SpaceGrotesk";src:url(fonts/SpaceGrotesk-Medium.otf) format("opentype");font-weight:500;font-display:block}
+@font-face{font-family:"SpaceGrotesk";src:url(fonts/SpaceGrotesk-SemiBold.otf) format("opentype");font-weight:600;font-display:block}
+@font-face{font-family:"SpaceMono";src:url(fonts/SpaceMono-Regular.ttf) format("truetype");font-weight:400;font-display:block}
 
 /* Layout: a fake desktop holding the compact QuickBuds window (sidebar + pages) or its tray panel; preview controls sit above, outside the app. */
 :root{
@@ -47,8 +51,7 @@ button{cursor:pointer}
 .app{font-family:var(--ui);color:var(--text);position:relative;isolation:isolate;background:var(--bg);font-size:13px}
 html[data-style="glass"] .app{background:var(--glass-bg)}
 html[data-style="glass"][data-glassbg="none"] .app{-webkit-backdrop-filter:blur(40px) saturate(1.5);backdrop-filter:blur(40px) saturate(1.5)}
-html[data-style="pixel"] .app{font-family:var(--dot);font-weight:900;letter-spacing:.02em;font-synthesis:none}
-html[data-style="pixel"] .app .t,html[data-style="pixel"] .app h2,html[data-style="pixel"] .app .pct,html[data-style="pixel"] .app b{font-weight:400}
+.dzb{display:none}
 
 .win{width:100%;max-width:1000px;height:640px;border-radius:14px;display:flex;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
 .caps{position:absolute;top:6px;right:6px;display:flex;gap:2px;z-index:6}
@@ -56,17 +59,14 @@ html[data-style="pixel"] .app .t,html[data-style="pixel"] .app h2,html[data-styl
 .cap .ic{width:15px;height:15px}
 .cap:hover{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
 .cap.x:hover{background:#e5484d;color:#fff}
-.side{width:196px;flex:none;padding:14px 10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;border-right:1px solid color-mix(in srgb,var(--outline) 70%,transparent)}
+.side{width:196px;flex:none;padding:14px 10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;border-right:1px solid color-mix(in srgb,var(--outline) 70%,transparent)}
 .logo{display:flex;align-items:center;gap:9px;padding:2px 10px 14px;font-size:14px;font-weight:400}
 .logo .ic{width:14px;height:22px}
-.nav{position:relative;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:10px;border:0;background:transparent;text-align:left;font-size:13px;color:var(--text2);transition:background calc(.2s*var(--speed)),color calc(.2s*var(--speed))}
-.nav .ic{width:17px;height:17px;flex:none}
-.nav:hover{color:var(--text)}
-.nav[aria-current="page"]{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
-html[data-style="material"] .nav[aria-current="page"]{background:var(--tonal);border-radius:17px}
-html[data-style="quickbuds"] .nav[aria-current="page"]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
-html[data-style="pixel"] .nav[aria-current="page"]{background:transparent}
-html[data-style="pixel"] .side{border-right-color:transparent;background:radial-gradient(circle,var(--outline) var(--dr),transparent calc(var(--dr) + .3px)) right top/var(--dp) var(--dp) repeat-y}
+.nav{position:relative;display:flex;align-items:center;gap:9px;height:32px;padding:0 10px;border-radius:9px;border:0;background:transparent;text-align:left;font-size:13px;color:var(--text2);transition:background calc(.18s*var(--speed)),color calc(.18s*var(--speed))}
+.nav .ic{width:17px;height:17px;flex:none;transition:color calc(.18s*var(--speed))}
+.nav:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.nav[aria-current="page"]{color:var(--text)}
+.nav[aria-current="page"] .ic{color:var(--accent)}
 .sep{height:10px}
 .main{flex:1;min-width:0;overflow:auto;padding:40px 22px 20px;box-sizing:border-box;scrollbar-width:thin;position:relative}
 .page{display:flex;flex-direction:column;gap:14px}
@@ -89,36 +89,32 @@ html[data-style="pixel"] .side{border-right-color:transparent;background:radial-
 .press{transition:transform calc(260ms*var(--speed)) cubic-bezier(.34,1.8,.64,1)}
 .press:active{transform:scale(.95);transition:transform calc(90ms*var(--speed)) var(--decel)}
 
-/* ============ cards, groups, rows ============ */
+/* iOS inset-grouped cards across all themes: unified rounded container with crisp inset row dividers */
 .card,.group{position:relative}
-.group{display:flex;flex-direction:column}
-.row{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;box-sizing:border-box;border:0;background:transparent;width:100%;text-align:left;color:inherit}
+.group{display:flex;flex-direction:column;gap:0;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;box-sizing:border-box;border:0;background:transparent;width:100%;text-align:left;color:inherit;transition:background-color calc(.15s*var(--speed))}
 .row>.ic{color:var(--text)}
 .row .txt{flex:1;min-width:0}
 .row .v{font-size:12.5px;color:var(--text2);white-space:nowrap}
 .row .ch{width:18px;height:18px;color:var(--text2)}
 .pad{padding:14px 16px}
-html[data-style="quickbuds"] .card,html[data-style="quickbuds"] .group{background:var(--card);border:1px solid var(--outline);border-radius:20px;overflow:hidden}
-html[data-style="quickbuds"] .group>.row+.row{border-top:1px solid var(--outline)}
-html[data-style="material"] .card{background:var(--container);border-radius:22px}
-html[data-style="material"] .group{gap:2px}
-html[data-style="material"] .group>.row{background:var(--container);border-radius:4px}
-html[data-style="material"] .group>.row:first-child{border-top-left-radius:16px;border-top-right-radius:16px}
-html[data-style="material"] .group>.row:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
-html[data-style="glass"] .card,html[data-style="glass"] .group>.row{background:radial-gradient(240px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--ink) 9%,transparent),transparent 70%),linear-gradient(135deg,var(--g-from),var(--g-to));border:1px solid var(--g-rim);border-radius:20px;box-shadow:inset 0 1px 0 var(--g-lit)}
-html[data-style="glass"] .group{gap:6px}
-html[data-style="glass"] .group>.row{border-radius:16px;transition:transform calc(260ms*var(--speed)) var(--spring)}
-html[data-style="glass"] .group>button.row:hover{transform:translateY(-1px)}
+.group>button.row:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.group>.row+.row::before,.group>.srow+.srow::before,.group>.srow+.row::before,.group>.row+.srow::before{
+  content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--outline) 45%,transparent);pointer-events:none;
+}
+html[data-style="quickbuds"] .card,html[data-style="quickbuds"] .group{background:var(--card);border:1px solid var(--outline);border-radius:16px;overflow:hidden}
+html[data-style="material"] .card,html[data-style="material"] .group{background:var(--container);border-radius:16px}
+html[data-style="glass"] .card,html[data-style="glass"] .group{
+  background:radial-gradient(240px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--ink) 8%,transparent),transparent 70%),linear-gradient(145deg,var(--g-from),var(--g-to));
+  border:1px solid var(--g-rim);border-radius:16px;box-shadow:inset 0 1px 0 var(--g-lit);overflow:hidden;
+}
+html[data-style="glass"] .group>.row+.row::before,html[data-style="glass"] .group>.srow+.srow::before,html[data-style="glass"] .group>.srow+.row::before,html[data-style="glass"] .group>.row+.srow::before{background:rgba(255,255,255,.10)}
+html[data-style="glass"][data-light="1"] .group>.row+.row::before,html[data-style="glass"][data-light="1"] .group>.srow+.srow::before,html[data-style="glass"][data-light="1"] .group>.srow+.row::before,html[data-style="glass"][data-light="1"] .group>.row+.srow::before{background:rgba(20,21,43,.09)}
 html[data-style="glass"] .ic>svg:not(.dz){filter:drop-shadow(0 1.2px 1.4px rgba(0,0,0,.35))}
-html[data-style="pixel"] .card,html[data-style="pixel"] .group{background:var(--card);border-radius:20px}
-html[data-style="pixel"] .group>.row+.row::before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--dp);background:radial-gradient(circle,var(--outline) var(--dr),transparent calc(var(--dr) + .3px)) 0 0/var(--dp) var(--dp) repeat-x}
-
-/* pixel art: dot overlays drawn by the dot renderer (DotArt port) */
-.dzb{position:absolute;left:0;top:0;pointer-events:none;color:var(--outline);z-index:0;overflow:visible}
+/* legacy dz hook disabled in Pixel Minimal */
+.dzb{display:none}
 .dz{pointer-events:none}
 html:not([data-style="pixel"]) .dzb,html:not([data-style="pixel"]) .ic>.dz,html:not([data-style="pixel"]) .ring>.dz,html:not([data-style="pixel"]) .sw>.dz{display:none}
-html[data-style="pixel"] .ic.dotted>svg:not(.dz),html[data-style="pixel"] .ring>svg:not(.dz){display:none}
-html[data-style="pixel"] .ic>.dz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 
 /* battery rings */
 .rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:16px 8px 14px}
@@ -132,6 +128,7 @@ html[data-style="pixel"] .ic>.dz{position:absolute;left:50%;top:50%;transform:tr
 .ring .glyph{color:color-mix(in srgb,var(--text) 42%,transparent)}
 .ring .glyph.case{color:color-mix(in srgb,var(--text) 82%,transparent)}
 .ring .dz .tr{color:color-mix(in srgb,var(--text) 20%,transparent)}
+.hw3d,.ringpct{display:none}
 .pct{font-size:18px;font-weight:400;font-variant-numeric:tabular-nums}
 .ringc .s{margin-top:-5px}
 
@@ -141,33 +138,34 @@ html[data-style="pixel"] .ic>.dz{position:absolute;left:50%;top:50%;transform:tr
 .cell{position:relative;z-index:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;font-size:12px;color:var(--text2);border-radius:14px;transition:color calc(.2s*var(--speed)),background calc(.22s*var(--speed));padding:0 4px;text-align:center;line-height:1.2}
 .cell .ic{width:20px;height:20px}
 .cell[aria-checked="true"]{color:var(--text)}
-.seg.txt .cell{min-height:32px;font-size:12.5px}
-.seg.txt{--pad:3px}
-.seg.txt .ind{border-radius:12px}
+.seg.txt{--pad:2px;border-radius:10px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.seg.txt .cell{min-height:30px;font-size:12.5px;border-radius:8px}
+.seg.txt .ind{border-radius:8px}
 .seg.lvls .cell{min-height:32px;flex-direction:row;gap:6px}
 .seg.lvls .cell .ic{width:16px;height:16px}
 .seg.lvls{border-top:1px solid color-mix(in srgb,var(--outline) 80%,transparent)}
 html[data-style="glass"] .seg .ind{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));box-shadow:inset 0 0 0 1px var(--g-sel-rim),inset 0 1px 0 rgba(255,255,255,.35)}
 html[data-style="glass"] .cell[aria-checked="true"]{color:var(--on-accent)}
+html[data-style="glass"] .seg.txt .ind{background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 4px rgba(0,0,0,.22)}
+html[data-style="glass"][data-light="1"] .seg.txt .ind{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+html[data-style="glass"] .seg.txt .cell[aria-checked="true"]{color:var(--text)}
 html[data-style="glass"] .seg.lvls{border-top-color:var(--g-rim)}
 html[data-style="quickbuds"] .seg{--pad:0px}
 html[data-style="quickbuds"] .seg .cell+.cell{box-shadow:-1px 0 0 var(--outline)}
 .seg .cell.gone{display:none}
 .seg .cell.gone:first-child+.cell{box-shadow:none}
 html[data-style="quickbuds"] .seg .ind{border-radius:19px;box-shadow:inset 0 0 0 2px var(--accent);transition:transform calc(200ms*var(--speed)) var(--qb-ease)}
-html[data-style="quickbuds"] .seg.txt .ind{border-radius:12px}
+html[data-style="quickbuds"] .seg.txt{--pad:2px}
+html[data-style="quickbuds"] .seg.txt .cell+.cell{box-shadow:none}
+html[data-style="quickbuds"] .seg.txt .ind{border-radius:8px;box-shadow:none}
 html[data-style="quickbuds"] .seg.lvls{border-top:1px solid var(--outline)}
-html[data-style="material"] .seg .ind{display:none}
+html[data-style="material"] .seg.big .ind{display:none}
 html[data-style="material"] .seg.big .cell .ic{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 8%,transparent);transition:background calc(220ms*var(--speed)) var(--decel),transform calc(260ms*var(--speed)) var(--spring)}
 html[data-style="material"] .seg.big .cell .ic>svg{width:20px;height:20px;margin:12px}
 html[data-style="material"] .seg.big .cell[aria-checked="true"] .ic{background:var(--tonal);transform:scale(1.06)}
 html[data-style="material"] .seg.big .cell{min-height:78px}
-html[data-style="material"] .seg:not(.big) .cell[aria-checked="true"]{background:var(--tonal);border-radius:16px}
+html[data-style="material"] .seg.txt .ind{display:block;background:var(--tonal);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 html[data-style="material"] .seg.lvls{border-top:0}
-html[data-style="pixel"] .seg .ind{transition:transform calc(240ms*var(--speed)) steps(6,end)}
-html[data-style="pixel"] .seg .ind .dzb{color:var(--accent)}
-html[data-style="pixel"] .seg.lvls{border-top:0}
-html[data-style="pixel"] .seg.lvls::before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--dp);background:radial-gradient(circle,var(--outline) var(--dr),transparent calc(var(--dr) + .3px)) 0 0/var(--dp) var(--dp) repeat-x}
 
 /* switches */
 .sw{position:relative;flex:none;border:0;padding:0;background:var(--track);box-sizing:border-box}
@@ -183,8 +181,6 @@ html[data-style="glass"] .sw{width:44px;height:26px;border-radius:13px;backgroun
 html[data-style="glass"] .sw::after{width:20px;height:20px;top:3px;left:3px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 html[data-style="glass"] .sw[aria-checked="true"]{background:var(--accent)}
 html[data-style="glass"] .sw[aria-checked="true"]::after{left:21px}
-html[data-style="pixel"] .sw{width:44px;height:24px;background:transparent}
-html[data-style="pixel"] .sw::after{display:none}
 .sw>.dz{position:absolute;left:0;top:0}
 .sw>.dz.trk{color:var(--track)}
 .sw>.dz.knb{color:var(--thumb-off);transition:transform calc(200ms*var(--speed)) steps(5,end),color calc(.2s*var(--speed))}
@@ -199,18 +195,12 @@ html[data-style="material"] .btn{border:0;background:color-mix(in srgb,var(--tex
 html[data-style="material"] .btn.pri{background:var(--accent)}
 html[data-style="glass"] .btn{border:1px solid var(--g-rim);background:linear-gradient(135deg,var(--g-from),var(--g-to));box-shadow:inset 0 1px 0 var(--g-lit)}
 html[data-style="glass"] .btn.pri{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));border-color:var(--g-sel-rim);color:var(--on-accent)}
-html[data-style="pixel"] .btn{border-color:transparent;background:transparent;border-radius:16px}
-html[data-style="pixel"] .btn.pri{color:var(--accent)}
-html[data-style="pixel"] .btn.pri>.dzb{color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{position:relative;height:30px;padding:0 12px;border-radius:10px;border:1px solid var(--outline);background:transparent;font-size:12.5px;color:var(--text);display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
 html[data-style="material"] .chip{border-radius:8px}
 html[data-style="glass"] .chip{border-color:var(--g-rim);border-radius:15px;background:linear-gradient(135deg,var(--g-from),var(--g-to))}
 html[data-style="glass"] .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));border-color:var(--g-sel-rim);color:var(--on-accent)}
-html[data-style="pixel"] .chip{border-color:transparent}
-html[data-style="pixel"] .chip[aria-pressed="true"]{background:transparent;color:var(--accent)}
-html[data-style="pixel"] .chip[aria-pressed="true"]>.dzb{color:var(--accent)}
 .dot{width:8px;height:8px;border-radius:50%;background:#34c759;flex:none}
 .sel{position:relative;height:32px;border-radius:10px;border:1px solid var(--outline);background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text);padding:0 30px 0 10px;font-size:12.5px;-webkit-appearance:none;appearance:none;width:100%;min-width:0;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .sel option{color:#111;background:#fff}
@@ -228,19 +218,11 @@ textarea.field{height:96px;padding:9px 10px;resize:none}
 .srow .ctrl{flex:0 1 340px;min-width:0;display:flex;justify-content:flex-end}
 .srow .ctrl .seg{width:100%}
 .group>.srow{position:relative}
-html[data-style="quickbuds"] .group>.srow+.srow,html[data-style="quickbuds"] .group>.srow+.row,html[data-style="quickbuds"] .group>.row+.srow{border-top:1px solid var(--outline)}
-html[data-style="material"] .group>.srow{background:var(--container);border-radius:4px}
-html[data-style="material"] .group>.srow:first-child{border-top-left-radius:16px;border-top-right-radius:16px}
-html[data-style="material"] .group>.srow:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
-html[data-style="glass"] .group>.srow{background:linear-gradient(135deg,var(--g-from),var(--g-to));border:1px solid var(--g-rim);border-radius:16px;box-shadow:inset 0 1px 0 var(--g-lit)}
-html[data-style="pixel"] .group>.srow+.srow::before,html[data-style="pixel"] .group>.srow+.row::before,html[data-style="pixel"] .group>.row+.srow::before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--dp);background:radial-gradient(circle,var(--outline) var(--dr),transparent calc(var(--dr) + .3px)) 0 0/var(--dp) var(--dp) repeat-x}
 
 /* overview: equalizer card */
 .eqmini{display:flex;flex-direction:column;gap:10px}
 .eqmini svg.curve{width:100%;height:46px}
 .curve path{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
-html[data-style="pixel"] .curve{-webkit-mask-image:radial-gradient(circle,#000 calc(var(--dr) + .1px),transparent calc(var(--dr) + .4px));mask-image:radial-gradient(circle,#000 calc(var(--dr) + .1px),transparent calc(var(--dr) + .4px));-webkit-mask-size:var(--dp) var(--dp);mask-size:var(--dp) var(--dp)}
-html[data-style="pixel"] .curve path.ln{stroke-width:4}
 .curve .fillp{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:none}
 
 /* equalizer editor */
@@ -277,6 +259,11 @@ html[data-style="pixel"] .curve path.ln{stroke-width:4}
 @keyframes grow{from{transform:scaleX(0)}}
 
 /* gestures table */
+.gpresets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gplbl{font-size:11.5px;color:var(--text2);margin-right:2px}
+.gpresets .btn.gp{height:30px;padding:0 12px;border-radius:15px;font-size:12px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--outline) 75%,transparent)}
+.gpresets .btn.gp:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.sel.pick:hover,.row.pkopt:hover{background:color-mix(in srgb,var(--text) 9%,transparent)}
 .gt{width:100%;border-collapse:collapse;font-size:13px}
 .gt th{font-size:11.5px;font-weight:400;color:var(--text2);text-align:left;padding:10px 14px 6px}
 .gt td{padding:6px 14px}
@@ -285,7 +272,6 @@ html[data-style="pixel"] .curve path.ln{stroke-width:4}
 .gt .gl .ic{width:20px;height:20px}
 .gt .sect td{padding-top:14px;font-size:11.5px;color:var(--text2)}
 .gt tr.r+tr.r td{border-top:1px solid color-mix(in srgb,var(--outline) 60%,transparent)}
-html[data-style="pixel"] .gt tr.r+tr.r td{border-top-color:transparent}
 .budh{display:inline-flex;align-items:center;gap:6px}
 .budh .ic{width:10px;height:16px}
 
@@ -349,8 +335,6 @@ html[data-style="glass"] .dlg{-webkit-backdrop-filter:blur(30px);backdrop-filter
 @keyframes wav{to{transform:translateY(-4px)}}
 .langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .lg,.lang,.tok{position:relative}
-html[data-style="pixel"] .field,html[data-style="pixel"] .sel,html[data-style="pixel"] .hex{border:2px dotted var(--outline)}
-html[data-style="pixel"] .lg,html[data-style="pixel"] .lang,html[data-style="pixel"] .tok{border-color:transparent}
 .lang{height:34px;border-radius:10px;border:1px solid var(--outline);background:transparent;color:var(--text);text-align:left;padding:0 12px;font-size:13px}
 .lang[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);border-color:transparent}
 
@@ -389,7 +373,7 @@ html[data-style="material"] .tray .seg.big .cell .ic>svg{width:18px;height:18px;
 .win{height:600px}
 .side{width:184px;padding:12px 8px 10px}
 .logo{padding:2px 10px 12px;font-size:13.5px}
-.nav{height:30px;font-size:12.5px;border-radius:8px}
+.nav{height:31px;font-size:12.5px;border-radius:9px}
 .nav .ic{width:16px;height:16px}
 .main{padding:38px 18px 16px}
 .page{gap:12px}
@@ -402,13 +386,8 @@ html[data-style="material"] .tray .seg.big .cell .ic>svg{width:18px;height:18px;
 .s{font-size:11px}
 .pad{padding:12px 14px}
 html[data-style="quickbuds"] .card,html[data-style="quickbuds"] .group{border-radius:14px}
-html[data-style="material"] .card{border-radius:16px}
-html[data-style="material"] .group>.row:first-child,html[data-style="material"] .group>.srow:first-child{border-top-left-radius:12px;border-top-right-radius:12px}
-html[data-style="material"] .group>.row:last-child,html[data-style="material"] .group>.srow:last-child{border-bottom-left-radius:12px;border-bottom-right-radius:12px}
-html[data-style="glass"] .card{border-radius:16px}
-html[data-style="glass"] .group>.row,html[data-style="glass"] .group>.srow{border-radius:12px}
-html[data-style="glass"] .group{gap:4px}
-html[data-style="pixel"] .card,html[data-style="pixel"] .group{border-radius:14px}
+html[data-style="material"] .card,html[data-style="material"] .group{border-radius:14px}
+html[data-style="glass"] .card,html[data-style="glass"] .group{border-radius:16px}
 .cell{min-height:48px;font-size:11.5px;gap:4px}
 .cell .ic{width:18px;height:18px}
 html[data-style="material"] .seg.big .cell{min-height:64px}
@@ -429,7 +408,6 @@ html[data-style="material"] .sw[aria-checked="true"]::after{width:16px;height:16
 html[data-style="glass"] .sw{width:38px;height:22px;border-radius:11px}
 html[data-style="glass"] .sw::after{width:16px;height:16px;top:3px;left:3px}
 html[data-style="glass"] .sw[aria-checked="true"]::after{left:19px}
-html[data-style="pixel"] .sw{width:38px;height:20px}
 .eqed{height:180px}
 .eqed .band .knob{width:18px;height:18px;left:calc(50% - 9px)}
 .tile{padding:12px 14px;gap:8px}
@@ -483,9 +461,6 @@ html[data-style="quickbuds"] .qt{border-radius:12px;background:var(--card);box-s
 html[data-style="quickbuds"] .qt[aria-checked="true"]{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
 html[data-style="glass"] .qt{background:linear-gradient(135deg,var(--g-from),var(--g-to));box-shadow:inset 0 0 0 1px var(--g-rim),inset 0 1px 0 var(--g-lit)}
 html[data-style="glass"] .qt[aria-checked="true"]{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));box-shadow:inset 0 0 0 1px var(--g-sel-rim),inset 0 1px 0 rgba(255,255,255,.35);color:var(--on-accent)}
-html[data-style="pixel"] .qt{background:transparent;border-radius:14px}
-html[data-style="pixel"] .qt[aria-checked="true"]{color:var(--accent)}
-html[data-style="pixel"] .qt[aria-checked="true"]>.dzb{color:var(--accent)}
 .tsl{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .tsl .ic{width:16px;height:16px}
 .tsl .range{flex:1}
@@ -504,14 +479,12 @@ html[data-style="pixel"] .qt[aria-checked="true"]>.dzb{color:var(--accent)}
 .chipst{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:11px;color:var(--text);background:color-mix(in srgb,var(--text) 9%,transparent)}
 .chipst .ic{width:12px;height:12px}
 html[data-style="glass"] .chipst{background:linear-gradient(135deg,var(--g-from),var(--g-to));box-shadow:inset 0 0 0 1px var(--g-rim)}
-html[data-style="pixel"] .chipst{background:transparent;box-shadow:inset 0 0 0 1px var(--outline)}
 .btnrow{display:flex;flex-wrap:wrap;gap:6px}
 .btnrow .btn{flex:1 1 0;height:34px;border-radius:17px}
 .group>.row[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 html[data-style="material"] .group>.row[aria-pressed="true"]{background:var(--tonal)}
 html[data-style="glass"] .group>.row[aria-pressed="true"]{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));border-color:var(--g-sel-rim)}
 html[data-style="quickbuds"] .group>.row[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
-html[data-style="pixel"] .group>.row[aria-pressed="true"] .t{color:var(--accent)}
 .slot .ic{width:18px;height:18px;color:var(--text2)}
 .slot .t{color:var(--text2)}
 .hearw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -524,16 +497,15 @@ html[data-style="pixel"] .group>.row[aria-pressed="true"] .t{color:var(--accent)
 .page.slideb{animation:slideb calc(260ms*var(--speed)) var(--decel)}
 @keyframes slideb{from{opacity:0;transform:translateX(-28px)}}
 .side{position:relative}
-.navlbl{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);padding:12px 10px 4px}
+.navlbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);padding:12px 10px 4px;margin-top:6px;border-top:1px solid color-mix(in srgb,var(--outline) 45%,transparent)}
 .nav{z-index:1}
 .nav[aria-current="page"]{background:transparent!important;box-shadow:none!important}
-.navind{position:absolute;left:8px;right:8px;top:0;height:30px;border-radius:8px;background:color-mix(in srgb,var(--text) 10%,transparent);transition:transform calc(380ms*var(--speed)) var(--spring),height calc(.3s*var(--speed));pointer-events:none;z-index:0}
-html[data-style="material"] .navind{background:var(--tonal);border-radius:15px}
-html[data-style="quickbuds"] .navind{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent);transition:transform calc(220ms*var(--speed)) var(--qb-ease)}
-html[data-style="glass"] .navind{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to));box-shadow:inset 0 0 0 1px var(--g-sel-rim),inset 0 1px 0 rgba(255,255,255,.3)}
-html[data-style="glass"] .nav[aria-current="page"]{color:var(--on-accent)}
-html[data-style="pixel"] .navind{background:transparent;transition:transform calc(260ms*var(--speed)) steps(6,end)}
-html[data-style="pixel"] .navind>.dzb{color:var(--accent)}
+.navind{position:absolute;left:10px;right:10px;top:0;height:31px;border-radius:9px;background:color-mix(in srgb,var(--text) 10%,transparent);transition:transform calc(340ms*var(--speed)) cubic-bezier(.22,1,.36,1),height calc(.25s*var(--speed));pointer-events:none;z-index:0}
+html[data-style="material"] .navind{background:var(--tonal);border-radius:9px}
+html[data-style="quickbuds"] .navind{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:none;border-radius:9px}
+html[data-style="glass"] .navind{background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);border-radius:9px}
+html[data-style="glass"][data-light="1"] .navind{background:rgba(20,21,43,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-style="glass"] .nav[aria-current="page"]{color:var(--text)}
 /* noise control: one cell size for modes and levels */
 .seg.lvls .cell{min-height:48px;flex-direction:column;gap:4px;font-size:11.5px}
 .seg.lvls .cell .ic{width:18px;height:18px}
@@ -575,8 +547,6 @@ html[data-style="material"] .seg.big .cell .ic>svg{width:16px;height:16px;margin
 .tl.go{background:var(--accent)!important;color:var(--on-accent)}
 .tl.go .s{color:inherit;opacity:.8}
 html[data-style="glass"] .tl.go{background:linear-gradient(135deg,var(--g-sel-from),var(--g-sel-to))!important;border-color:var(--g-sel-rim)!important}
-html[data-style="pixel"] .tl.go{background:transparent!important;color:var(--accent)}
-html[data-style="pixel"] .tl.go>.dzb{color:var(--accent)}
 .hearw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .radar{max-width:260px}
 .gtc{overflow:hidden}
@@ -615,9 +585,6 @@ html[data-style="glass"] .optind{background:linear-gradient(100deg,rgba(255,255,
 html[data-style="material"] .optind{background:var(--tonal);box-shadow:none}
 html[data-style="quickbuds"] .optind{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
 html[data-style="quickbuds"] .optind.go{transition:transform calc(220ms*var(--speed)) var(--qb-ease),width calc(220ms*var(--speed)) var(--qb-ease)}
-html[data-style="pixel"] .optind{background:transparent;box-shadow:none}
-html[data-style="pixel"] .optind>.dzb{color:var(--accent)}
-html[data-style="pixel"] .optind.go{transition:transform calc(240ms*var(--speed)) steps(5,end)}
 .dlg .acts.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg .acts .btn{height:34px;border-radius:17px;font-size:13px;font-weight:400;min-width:110px}
 
@@ -769,34 +736,40 @@ html.native .wrap{max-width:none;height:100%;gap:0}
 html.native .proto,html.native .taskbar{display:none}
 html.native .desk{padding:0;min-height:0;height:100%;border-radius:0;background:transparent!important;display:block}
 html.native .win{width:100%;max-width:none;height:100%;border-radius:0;box-shadow:none}
-html.native[data-style="glass"][data-glassbg="none"] .app{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Frosted glass on native desktop: luminous ambient mesh behind cards + crisp iOS frosted grouped containers. */
+html.native[data-style="glass"] .app{background:var(--glass-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.native[data-style="glass"] .card,html.native[data-style="glass"] .group,html.native[data-style="glass"] .dlg{
+  border-radius:18px;border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+  -webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 10px 28px rgba(0,0,0,.22)}
+html.native[data-style="glass"][data-light="1"] .card,html.native[data-style="glass"][data-light="1"] .group,html.native[data-style="glass"][data-light="1"] .dlg{
+  border:1px solid rgba(20,21,43,.12);
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.48));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 8px 24px rgba(20,21,43,.09)}
+html.native[data-style="glass"] .side{
+  background:linear-gradient(180deg,rgba(14,17,28,.58),rgba(10,13,22,.46));
+  border-right:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(36px) saturate(1.7);backdrop-filter:blur(36px) saturate(1.7)}
+html.native[data-style="glass"][data-light="1"] .side{
+  background:linear-gradient(180deg,rgba(255,255,255,.70),rgba(244,247,255,.52));
+  border-right:1px solid rgba(20,21,43,.10)}
+html.native[data-style="glass"] .seg:not(.txt) .ind,html.native[data-style="glass"] .btn.pri{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 4px 14px color-mix(in srgb,var(--accent) 32%,transparent)}
 
-/* Liquid glass touches on the native window: top-left rim light, soft depth, a glassy sidebar. */
-html.native[data-style="glass"] .card,html.native[data-style="glass"] .group>.row{
-  border:1px solid color-mix(in srgb,var(--g-rim) 45%,transparent);
-  box-shadow:inset 1.5px 1.5px 0 var(--g-lit),inset -1px -1px 0 color-mix(in srgb,var(--g-rim) 30%,transparent),0 10px 28px rgba(0,0,0,.16)}
-html.native[data-style="glass"] .win{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g-rim) 40%,transparent),inset 0 1.5px 0 var(--g-lit)}
-html.native[data-style="glass"] .side{background:linear-gradient(180deg,var(--g-from),var(--g-to));backdrop-filter:none}
-html.native[data-style="glass"] .card,html.native[data-style="glass"] .group>.row{background:linear-gradient(135deg,var(--g-from),var(--g-to))}
-html.native[data-style="glass"][data-glassbg="none"] .app{background:rgba(22,24,36,.16)}
-html.native[data-style="glass"][data-glassbg="none"][data-light="1"] .app{background:rgba(245,246,252,.28)}
-
-/* Reference look (macOS 26): milky white over the blur, big radii, bright thin rim. */
-html.native[data-style="glass"][data-glassbg="none"] .app{background:rgba(255,255,255,.07)}
-html.native[data-style="glass"][data-glassbg="none"][data-light="1"] .app{background:rgba(255,255,255,.38)}
-html.native[data-style="glass"] .card,html.native[data-style="glass"] .group>.row{
-  border-radius:26px;border:1px solid rgba(255,255,255,.26);
-  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
-  box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.35),inset -1px -1px 1px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.14)}
-html.native[data-style="glass"] .side{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
-html.native[data-style="glass"] .card,html.native[data-style="glass"] .group>.row,html.native[data-style="glass"] .group>.srow{
-  border-radius:24px;border:1px solid rgba(255,255,255,.26);
-  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
-  box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.35),inset -1px -1px 1px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.14)}
-
-/* Native window: rounded shape (22 px, same as RADIUS in src/blur.rs), drag bar under the buttons. */
+/* Native window: rounded shape (22 px, same as RADIUS in src/blur.rs), square corners when maximized or fullscreen. */
 html.native .win{border-radius:22px;overflow:hidden}
-html.native.winos .win{border-radius:0}
+html.native.winos .win,html.native.maxed .win,html.native.fullscreen .win{border-radius:0}
+html.native .main>.page{max-width:1080px;margin:0 auto}
+html.native .cap[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--text)}
+@media (max-width:700px){
+  html.native .side{width:54px;padding:10px 7px;align-items:stretch}
+  html.native .nl,html.native .navlbl{display:none}
+  html.native .logo{justify-content:center;padding:4px 0 10px}
+  html.native .nav{justify-content:center;padding:0;height:32px}
+  html.native .nav+.navlbl,html.native .navlbl{display:block;height:1px;padding:0;margin:6px 8px;background:color-mix(in srgb,var(--outline) 80%,transparent);font-size:0}
+  html.native .navind{left:7px;right:7px}
+}
 html.native .caps{z-index:5}
 #dragbar{position:absolute;left:0;right:0;top:0;height:40px;z-index:4}
 
@@ -809,9 +782,7 @@ html.traywin .tray{width:100%;max-width:none;height:auto;box-shadow:inset 0 0 0 
 .tfoot{display:flex;gap:8px;justify-content:flex-end}
 .tfoot .btn{flex:none}
 
-/* Flat glass edge: an even thin line, no light from one corner. */
-html.native[data-style="glass"] .card,html.native[data-style="glass"] .group>.row,html.native[data-style="glass"] .group>.srow{
-  border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+html.native[data-style="glass"] .tray{border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 40px rgba(0,0,0,.35)}
 html.native[data-style="glass"] .win{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 html.traywin .tray{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 
@@ -889,7 +860,6 @@ html.cing .cdot{background:var(--accent);animation:cpulse calc(1s*var(--speed)) 
 .gt .sel:hover{background-color:color-mix(in srgb,var(--text) 14%,transparent)}
 .gt .sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 html[data-style="glass"] .gt .sel{background-color:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--g-rim)}
-html[data-style="pixel"] .gt .sel{background-color:transparent;box-shadow:inset 0 0 0 1px var(--outline)}
 .gt td{padding:5px 12px}
 .gt .sel{background-image:none;border-radius:17px;box-shadow:none;padding:0 30px 0 14px;display:flex;align-items:center;line-height:1}
 .gt .sel::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--text2);border-bottom:1.6px solid var(--text2);transform:translateY(-70%) rotate(45deg)}
@@ -944,81 +914,146 @@ html .dlg .btn.pri{box-shadow:none!important}
 /* The background sweep: the app's own background is hidden while the two layers draw it. */
 html.native[data-style="glass"] .app.sweeping{background:none!important}
 
-/* QuickBuds style, as on the phone: the selected segment is a filled accent pill; row icons carry the accent. */
-html[data-style="quickbuds"] .seg .ind{background:var(--accent);box-shadow:none}
-html[data-style="quickbuds"] .seg .cell[aria-checked="true"]{color:var(--on-accent)}
+/* QuickBuds style, as on the phone: the selected ANC segment is filled accent; row icons carry the accent. */
+html[data-style="quickbuds"] .seg:not(.txt) .ind{background:var(--accent);box-shadow:none}
+html[data-style="quickbuds"] .seg:not(.txt) .cell[aria-checked="true"]{color:var(--on-accent)}
+html[data-style="quickbuds"] .seg.txt .ind{background:color-mix(in srgb,var(--accent) 18%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--outline))}
+html[data-style="quickbuds"] .seg.txt .cell[aria-checked="true"]{color:var(--text)}
 html[data-style="quickbuds"] .row>.ic,html[data-style="quickbuds"] .tile>.ic{color:var(--accent)}
 html[data-style="quickbuds"] .group .ic,html[data-style="quickbuds"] .tile .ic{color:var(--accent)}
 
-/* Pixel art: the dot font carries its look in the heavy weight, as on the phone. */
-html[data-style="pixel"] .app,html[data-style="pixel"] .app *{font-weight:900}
-
-/* Pixel art, as on the phone: icons, chevrons and the thumb of a switch that is on carry the accent. */
-html[data-style="pixel"] .group .ic,html[data-style="pixel"] .tile .ic{color:var(--accent)}
-html[data-style="pixel"] .sw[aria-checked="true"]>.dz.knb{color:var(--accent)}
-html[data-style="pixel"] .nav .ic{color:var(--accent)}
-
-/* Pixel art: more dots in the rings and switches, as on the phone (the screen cannot draw a finer pitch). */
-html[data-style="pixel"] .bud .ring{--rs:99px}
-html[data-style="pixel"] .sw{width:51px;height:27px}
-
-/* Pixel art: icons are larger so they carry more dots (the 1.2 dp pitch is 2 px on a 1x screen). */
-html[data-style="pixel"] .nav .ic{width:18px;height:18px}
-html[data-style="pixel"] .row>.ic,html[data-style="pixel"] .tile>.ic{width:26px;height:26px}
-html[data-style="pixel"] .seg .cell .ic{width:26px;height:26px}
-
-/* Equalizer knobs per style: Pixel art draws dotted rings and rails as on the phone; Material and QuickBuds use the accent. */
-html[data-style="pixel"] .band .knob{width:27px;height:27px;left:calc(50% - 13.5px);margin-top:-2px;background:var(--knob) center/100% 100% no-repeat,radial-gradient(circle,var(--card) 10.5px,transparent 11px);box-shadow:none;border:0}
-html[data-style="pixel"] .band .rail{background:none;width:0;border-left:3px dotted var(--outline);border-radius:0}
-html[data-style="pixel"] .band .bar{background:none;width:0;border-left:3px dotted var(--accent);border-radius:0}
+/* Equalizer knobs: Material and QuickBuds use the accent. */
 html[data-style="material"] .band .knob,html[data-style="quickbuds"] .band .knob{background:var(--accent);box-shadow:none}
 
-/* Pixel art: one line for a title, cut with an ellipsis, so dot text never wraps into two lines. */
-html[data-style="pixel"] .app{letter-spacing:0}
-html[data-style="pixel"] .nl,html[data-style="pixel"] .row .txt .t,html[data-style="pixel"] .tile .txt .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-style="pixel"] .row .txt,html[data-style="pixel"] .tile .txt{min-width:0}
+/* ================= Nothing UI (Nothing OS 3.0 + Nothing X + budctl aesthetic) ================= */
+.nt-led{display:none}
+html[data-style="nothing"]{
+  --ui:"SpaceGrotesk",system-ui,-apple-system,sans-serif;
+  --mono:"SpaceMono",ui-monospace,monospace;
+  --nt-bg:#000000;--nt-card:#131315;--nt-well:#1c1c20;--nt-seam:#26262c;
+  --nt-txt:#ffffff;--nt-dim:#8b8b95;--nt-red:#d71920;
+}
+html[data-style="nothing"][data-light="1"]{
+  --nt-bg:#f2f2ee;--nt-card:#ffffff;--nt-well:#e6e6e0;--nt-seam:#d8d8d0;
+  --nt-txt:#111113;--nt-dim:#66666e;
+}
+html[data-style="nothing"] .app{background:var(--nt-bg);color:var(--nt-txt);font-family:var(--ui)}
+html[data-style="nothing"] .app :is(.s,.v,.nav,.lbl,.ph .sub,.bst .t){color:var(--nt-dim)}
+html[data-style="nothing"] .nt-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--nt-red);box-shadow:0 0 8px rgba(215,25,32,.65);margin-left:auto;flex:none}
+html.off[data-style="nothing"] .nt-led{background:var(--nt-dim);box-shadow:none;opacity:.45}
 
-/* Pixel art: a wider sidebar with bigger icons, so no label is cut. */
-html[data-style="pixel"] .side{width:224px}
-html[data-style="pixel"] .nav .ic{width:22px;height:22px}
-html[data-style="pixel"] .nav{gap:10px}
-/* The power button: the icon sits in the middle of the circle. */
-.btn.icon{display:inline-flex;align-items:center;justify-content:center;padding:0}
-.btn.icon>.ic{margin:0;flex:none}
-html[data-style="pixel"] .btn.icon>.ic{width:20px;height:20px}
+/* Typography hierarchy: SpaceGrotesk UI body, SpaceMono uppercase metadata, Doto on sidebar nav & hero readouts */
+html[data-style="nothing"] :is(.lbl,.navlbl,.chipst){font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase}
+html[data-style="nothing"] :is(.row .s,.tile .s,.hz,.bst .t,.eqed .axis){font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+html[data-style="nothing"] .ph h2{font-family:var(--dot);font-size:21px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+html[data-style="nothing"] .side .nav .nl{font-family:var(--dot);font-size:13.5px;letter-spacing:.04em;text-transform:uppercase}
+html[data-style="nothing"] :is(.pct,.ringpct,.band .val,.updv .pct){font-family:var(--dot);font-variant-numeric:tabular-nums}
 
-/* Pixel art: the hand-drawn icons are 9 cells wide, 3 px a cell. */
-html[data-style="pixel"] .nav .ic,html[data-style="pixel"] .row>.ic,html[data-style="pixel"] .tile>.ic,html[data-style="pixel"] .seg .cell .ic{width:27px;height:27px}
+/* Sidebar + subtle iOS grouped active indicator + surgical Nothing Red icon accent */
+html[data-style="nothing"] .side{background:var(--nt-bg);border-right:1px solid var(--nt-seam)}
+html[data-style="nothing"] .logo{padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--nt-seam);font-weight:500;letter-spacing:.01em}
+html[data-style="nothing"] .nav{border-radius:10px}
+html[data-style="nothing"] .navind{background:color-mix(in srgb,var(--nt-txt) 8%,var(--nt-card));border:1px solid var(--nt-seam);border-radius:10px}
+html[data-style="nothing"] .navlbl{border-top-color:var(--nt-seam)}
+html[data-style="nothing"] .nav[aria-current="page"]{color:var(--nt-txt)}
+html[data-style="nothing"] .nav[aria-current="page"] .ic{color:var(--nt-red)}
+html[data-style="nothing"] .connf{border-top:1px solid var(--nt-seam)}
 
-/* Pixel art: the Hearing profile bars and radar lines are dots, like the Equalizer curve. */
-html[data-style="pixel"] .bars span,html[data-style="pixel"] .radar .lft,html[data-style="pixel"] .radar .rgt,html[data-style="pixel"] .radar .grid{-webkit-mask-image:radial-gradient(circle,#000 calc(var(--dr) + .1px),transparent calc(var(--dr) + .4px));mask-image:radial-gradient(circle,#000 calc(var(--dr) + .1px),transparent calc(var(--dr) + .4px));-webkit-mask-size:var(--dp) var(--dp);mask-size:var(--dp) var(--dp)}
-html[data-style="pixel"] .bars span{height:9px;border-radius:0}
-html[data-style="pixel"] .radar .lft{fill:none;stroke-width:3}
-html[data-style="pixel"] .radar .rgt{stroke-width:3;stroke-dasharray:none}
-html[data-style="pixel"] .radar .grid{stroke-dasharray:1 3;stroke-linecap:round}
+/* Cards & iOS inset-grouped rows with matte circular icon badges */
+html[data-style="nothing"] .card,html[data-style="nothing"] .group,html[data-style="nothing"] .tray,html[data-style="nothing"] .dlg{
+  background:var(--nt-card);border:1px solid var(--nt-seam);border-radius:18px;box-shadow:none;overflow:hidden;
+}
+html[data-style="nothing"] .group>.row+.row::before,
+html[data-style="nothing"] .group>.srow+.srow::before,
+html[data-style="nothing"] .group>.srow+.row::before,
+html[data-style="nothing"] .group>.row+.srow::before{background:var(--nt-seam)}
+html[data-style="nothing"] :is(.group .row>.ic,.tile>.ic,.tl .ic){
+  width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--nt-well);color:var(--nt-txt);
+}
+html[data-style="nothing"] .group>.row[aria-pressed="true"]{background:color-mix(in srgb,var(--nt-txt) 6%,var(--nt-card))}
+html[data-style="nothing"] .group>.row[aria-pressed="true"] .t{color:var(--nt-txt)}
+html[data-style="nothing"] .group>.row[aria-pressed="true"] .ch{color:var(--nt-red)}
 
+/* 3D shaded Nothing hardware + 36-dot circular battery gauges */
+html[data-style="nothing"] .bud .ringc{
+  display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:10px;row-gap:4px;
+}
+html[data-style="nothing"] .hw3d{display:flex;align-items:center;justify-content:center;width:36px;height:54px;flex:none}
+html[data-style="nothing"] .hw3d .glyph3d{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+html[data-style="nothing"] .hw3d .glyph3d.case{width:46px;height:38px}
+html[data-style="nothing"] .bud .ring{--rs:74px}
+html[data-style="nothing"] .ring .glyph{display:none}
+html[data-style="nothing"] .ring .rt{fill:none;stroke:var(--nt-seam);stroke-width:4.4;stroke-dasharray:0.01 5.924;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+html[data-style="nothing"] .ring .rf{stroke:var(--accent);stroke-width:4.8;stroke-linecap:round}
+html[data-style="nothing"] .ringpct{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:700;color:var(--nt-txt);letter-spacing:-.02em;pointer-events:none;
+}
+html[data-style="nothing"] .ringc .rtx{grid-column:1 / -1;text-align:center;margin-top:0}
+html[data-style="nothing"] .ringc .rtx .pct{display:none}
+html[data-style="nothing"] .chipst{border-radius:999px;border:1px solid var(--nt-seam);background:var(--nt-well);font-size:10px}
+html[data-style="nothing"] .tray .hw3d{display:none}
+html[data-style="nothing"] .tray .bud .ring{--rs:70px}
+html[data-style="nothing"] .tray .ringpct{font-size:19px}
 
-/* Pixel art: a tile title may use two lines (the button next to it keeps its width); sliders get the dotted ring thumb. */
-html[data-style="pixel"] .tile .txt .t{white-space:normal}
-html[data-style="pixel"] .range::-webkit-slider-thumb{width:27px;height:27px;border-radius:0;background:var(--knob) center/100% 100% no-repeat,radial-gradient(circle,var(--card) 10.5px,transparent 11px);box-shadow:none;border:0;margin-top:-9px}
+/* Stark monochrome iOS-style segmented controls (pill track inside card) */
+html[data-style="nothing"] .seg{--pad:4px;background:var(--nt-well);border-radius:14px}
+html[data-style="nothing"] .seg .cell{border-radius:10px;box-shadow:none;color:var(--nt-dim)}
+html[data-style="nothing"] .seg .ind{border-radius:10px;background:var(--nt-txt);box-shadow:none}
+html[data-style="nothing"] .seg .cell[aria-checked="true"]{color:var(--nt-bg)}
+html[data-style="nothing"] .seg .cell[aria-checked="true"] .ic{color:var(--nt-bg)}
+html[data-style="nothing"] .seg.txt{--pad:3px;border-radius:12px;background:var(--nt-well)}
+html[data-style="nothing"] .seg.txt .cell{border-radius:9px}
+html[data-style="nothing"] .seg.txt .ind{border-radius:9px;background:var(--nt-txt);box-shadow:none}
+html[data-style="nothing"] .seg.lvls{border-top:1px solid var(--nt-seam)}
 
-/* Pixel art: Doto's dot pitch is a tenth of its font size. Only sizes that are a multiple of 10 px put every dot on whole pixels
-   (no uneven rows, no broken lines in a letter): 10 px for small text, 20 px for titles, 30 px for page headings. */
-html[data-style="pixel"] .app,html[data-style="pixel"] .app *{font-size:20px!important}
-html[data-style="pixel"] .app :is(.hz,.val,.navlbl,.budh,th,.page[data-page="gestures"] .ph>.s){font-size:10px!important}
-html[data-style="pixel"] .app :is(h2,h3,.pct){font-size:30px!important;white-space:nowrap}
-html[data-style="pixel"] .side{width:262px}
+/* Minimal high-contrast capsule switches */
+html[data-style="nothing"] .sw{width:42px;height:24px;border-radius:999px;background:var(--nt-seam);border:1px solid transparent;transition:background calc(.18s*var(--speed))}
+html[data-style="nothing"] .sw::after{
+  width:18px;height:18px;top:2px;left:2px;border-radius:50%;background:var(--nt-dim);box-shadow:none;
+  transition:left calc(180ms*var(--speed)) var(--spring),background-color calc(.18s*var(--speed));
+}
+html[data-style="nothing"] .sw[aria-checked="true"]{background:var(--nt-txt)}
+html[data-style="nothing"] .sw[aria-checked="true"]::after{left:20px;background:var(--nt-bg)}
 
-/* Pixel art slider track, as on the phone: three rows of dots, the filled part in the accent colour. */
-html[data-style="pixel"] .range{height:9px;border-radius:0;background:radial-gradient(circle at 1.5px 1.5px,transparent 1.26px,var(--card) 1.5px) 0 0/3px 3px,linear-gradient(90deg,var(--accent) var(--p,50%),var(--track) var(--p,50%))}
+/* Pill buttons, inputs, gesture presets */
+html[data-style="nothing"] .btn,html[data-style="nothing"] .chip,html[data-style="nothing"] .sel,html[data-style="nothing"] .field,html[data-style="nothing"] .hex,html[data-style="nothing"] .lang{
+  border-radius:999px;border:1px solid var(--nt-seam);background:var(--nt-well);color:var(--nt-txt);
+}
+html[data-style="nothing"] .sel,html[data-style="nothing"] .field,html[data-style="nothing"] .hex{border-radius:12px}
+html[data-style="nothing"] .btn:hover,html[data-style="nothing"] .gpresets .btn.gp:hover{border-color:var(--nt-dim);background:color-mix(in srgb,var(--nt-txt) 10%,var(--nt-well))}
+html[data-style="nothing"] .btn.pri,html[data-style="nothing"] .chip[aria-pressed="true"]{
+  background:var(--nt-txt);border-color:transparent;color:var(--nt-bg);box-shadow:none;font-weight:500;
+}
+html[data-style="nothing"] .tl.go{
+  background:var(--nt-txt)!important;border-color:transparent;color:var(--nt-bg)!important;box-shadow:none;font-weight:500;
+}
+html[data-style="nothing"] .qt{border-radius:16px;background:var(--nt-card);border:1px solid var(--nt-seam);color:var(--nt-txt)}
+html[data-style="nothing"] .qt[aria-checked="true"]{background:var(--nt-txt);border-color:transparent;color:var(--nt-bg)}
+html[data-style="nothing"] .tl{border:1px solid var(--nt-seam);border-radius:16px;background:var(--nt-card)}
+html[data-style="nothing"] .tl.go .ic{background:rgba(0,0,0,.12);color:var(--nt-bg)}
 
-/* Pixel art: chips and buttons with long text grow to two lines instead of overlapping. */
-html[data-style="pixel"] .chip,html[data-style="pixel"] .pc{height:auto;min-height:34px;white-space:normal;line-height:1.1}
+/* Dot-matrix EQ vertical columns + circular handles */
+html[data-style="nothing"] .eqed .zero{border-top:1px dashed var(--nt-seam)}
+html[data-style="nothing"] .band .rail{width:6px;left:calc(50% - 3px);border-radius:0;background:radial-gradient(circle,var(--nt-seam) 2px,transparent 2.4px) center 0/6px 12px repeat-y}
+html[data-style="nothing"] .band .bar{width:6px;left:calc(50% - 3px);border-radius:0;background:radial-gradient(circle,var(--nt-txt) 2.1px,transparent 2.5px) center 0/6px 12px repeat-y}
+html[data-style="nothing"] .band .knob{
+  width:14px;height:14px;left:calc(50% - 7px);margin-top:4px;border-radius:50%;
+  background:var(--nt-txt);border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--nt-txt) 22%,transparent);
+}
+html[data-style="nothing"] .band .knob:hover,html[data-style="nothing"] .band .knob:focus-visible{box-shadow:0 0 0 4px rgba(215,25,32,.45)}
+html[data-style="nothing"] .range{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--nt-txt) var(--p,50%),var(--nt-seam) var(--p,50%))}
+html[data-style="nothing"] .range::-webkit-slider-thumb{width:15px;height:15px;border-radius:50%;background:var(--nt-txt);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+html[data-style="nothing"] .range::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--nt-txt)}
 
-html[data-style="pixel"] .qt{height:auto;min-height:42px;padding-block:6px;line-height:1.1}
-html[data-style="pixel"] .srow .ctrl{flex:0 1 560px}
-html[data-style="pixel"] .srow .txt{flex:1 1 220px}
-html[data-style="pixel"] .tl{height:auto;min-height:84px;padding-block:12px}
+/* Responsive narrow window (600x400) */
+html.native[data-style="nothing"] .win{box-shadow:inset 0 0 0 1px var(--nt-seam)}
+@media (max-width:700px){html.native[data-style="nothing"] .nt-led{display:none}}
+.win.sm[data-style="nothing"] .nt-led,html[data-style="nothing"] .win.sm .nt-led{display:none}
+html[data-style="nothing"] .win.sm .hw3d{width:26px;height:40px}
+html[data-style="nothing"] .win.sm .hw3d .glyph3d.case{width:34px;height:28px}
+html[data-style="nothing"] .win.sm .bud .ring{--rs:52px}
+html[data-style="nothing"] .win.sm .ringpct{font-size:14px}
 
 /* The content dips while the window changes size. */
 .app{transition:opacity calc(.18s*var(--speed))}

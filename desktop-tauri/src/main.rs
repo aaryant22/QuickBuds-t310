@@ -353,18 +353,17 @@ fn quit(app: AppHandle) { app.exit(0); }
 /// Counts the window size changes: a newer change stops an older animation.
 static SIZE_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-/// The main window has a fixed size the user cannot change. The pixel style asks for a larger one: its dot text is wide.
-/// The window grows or shrinks over 250 ms (ease out), not in one jump.
+/// The main window starts at 800x600 (or 1060x760 for pixel style) and remains user-resizable.
+/// If maximized or fullscreen, skip style-driven resizing so user layout stays intact.
 #[tauri::command]
 fn main_size(app: AppHandle, width: f64, height: f64) {
     use std::sync::atomic::Ordering;
     let Some(w) = app.get_webview_window("main") else { return };
+    if w.is_maximized().unwrap_or(false) || w.is_fullscreen().unwrap_or(false) { return; }
     let gen = SIZE_GEN.fetch_add(1, Ordering::SeqCst) + 1;
     std::thread::spawn(move || {
         let scale = w.scale_factor().unwrap_or(1.0);
         let (fw, fh) = w.inner_size().map(|s| (s.width as f64 / scale, s.height as f64 / scale)).unwrap_or((width, height));
-        // A window that is not resizable ignores set_size on some systems: allow it while it animates.
-        let _ = w.set_resizable(true);
         const STEPS: u32 = 16;
         for i in 1..=STEPS {
             if SIZE_GEN.load(Ordering::SeqCst) != gen { return; }
@@ -373,7 +372,6 @@ fn main_size(app: AppHandle, width: f64, height: f64) {
             let _ = w.set_size(tauri::LogicalSize::new(fw + (width - fw) * e, fh + (height - fh) * e));
             std::thread::sleep(std::time::Duration::from_millis(16));
         }
-        let _ = w.set_resizable(false);
     });
 }
 
@@ -441,7 +439,7 @@ fn main() {
             #[cfg(any(windows, target_os = "macos"))]
             tauri::tray::TrayIconBuilder::new()
                 .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png")).expect("tray icon"))
-                .tooltip("QuickBuds")
+                .tooltip("QuickBuds-t310")
                 .on_tray_icon_event(|tray, e| {
                     if let tauri::tray::TrayIconEvent::Click { button_state: tauri::tray::MouseButtonState::Up, position, .. } = e {
                         tray_click(position.x, position.y);

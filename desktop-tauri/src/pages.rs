@@ -260,6 +260,29 @@ pub fn commands(s: &Snapshot, cmd: &Value) -> Option<Vec<Cmd>> {
             if g == TAP_HOLD && !actions.is_empty() && actions.iter().all(|a| ACTIONS[*a].4 >= 0) && actions.len() < m.hold_min { return None; }
             write_cmds(s, &m, side, g, &actions)
         }
+        "gesture_preset" => {
+            // Applies a full left+right preset (double-tap, triple-tap, hold) for per-bud models like the T310.
+            let preset = cmd["preset"].as_str()?;
+            let bindings: &[(u8, u8, u8)] = match preset {
+                // OnePlus-closest: 2x Next, 3x Previous, Hold Play/Pause on both buds.
+                "oneplus" => &[
+                    (1, 2, 0x06), (1, 3, 0x05), (1, 4, 0x01),
+                    (2, 2, 0x06), (2, 3, 0x05), (2, 4, 0x01),
+                ],
+                // Split playback + ANC: Left 2x Play/Pause, 3x Prev, Hold ANC; Right 2x Play/Pause, 3x Next, Hold ANC.
+                "split" => &[
+                    (1, 2, 0x01), (1, 3, 0x05), (1, 4, 0x08),
+                    (2, 2, 0x01), (2, 3, 0x06), (2, 4, 0x08),
+                ],
+                // Factory-style default: 2x Play/Pause, 3x Next, Hold ANC on both buds.
+                "default" => &[
+                    (1, 2, 0x01), (1, 3, 0x06), (1, 4, 0x08),
+                    (2, 2, 0x01), (2, 3, 0x06), (2, 4, 0x08),
+                ],
+                _ => return None,
+            };
+            bindings.iter().map(|&(dev, act, f)| Cmd::Gesture(dev, act, f)).collect()
+        }
         "both_hold" => vec![Cmd::OnCall(BUTTON_PRIMARY, 4, if on { 0x11 } else { 0 })],
         "call" => {
             let k = cmd["k"].as_u64()? as usize;
